@@ -1,0 +1,15 @@
+.q{border:1px solid var(--line);border-radius:12px;padding:14px;background:#fff}.q+.q{margin-top:10px}.q .qt{font-weight:600}.q .ref{font-size:12px;color:var(--ink-3);margin-top:3px}
+.q.off{opacity:.55}.q textarea{margin-top:8px;min-height:56px;font-size:13px}
+.ans{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;align-items:center}.ans button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 12px;font-size:13px;font-weight:600;cursor:pointer;color:var(--ink-2)}
+.ans button.on[data-v='1']{background:var(--ok-soft);border-color:#9fdcb5;color:var(--ok)}.ans button.on[data-v='0.5']{background:var(--warn-soft);border-color:#f5cf8e;color:var(--warn)}.ans button.on[data-v='0']{background:var(--bad-soft);border-color:#f3b0b0;color:var(--bad)}.ans button.on[data-v='na']{background:var(--line-2);color:var(--ink)}
+.ans .link{border:0;background:none;color:var(--brand);font-weight:600;padding:6px 4px;margin-left:auto}
+.cat-h{display:flex;align-items:center;gap:10px;margin:22px 0 10px}.cat-h:first-child{margin-top:0}.cat-h h3{font-size:15px}.cat-h .tag{margin-left:auto}
+.sticky{position:sticky;top:76px}.ring{display:flex;gap:16px;justify-content:space-around;flex-wrap:wrap}.ring>div{text-align:center;font-size:12.5px;color:var(--ink-2);font-weight:600}
+.gap{border-left:3px solid var(--bad);padding:10px 12px;background:#fff;border-radius:0 10px 10px 0;border-top:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line)}.gap+.gap{margin-top:8px}.gap.p{border-left-color:var(--warn)}.gap .fx{font-size:13px;color:var(--ink-2);margin-top:4px}
+.crit{font-size:11px;font-weight:700;color:var(--bad);text-transform:uppercase;letter-spacing:.04em}
+.mini-ring{display:inline-flex;align-items:center;gap:6px;font-weight:700}
+.act{display:grid;grid-template-columns:1fr 150px 140px 130px auto;gap:8px;align-items:center;padding:10px 0;border-top:1px solid var(--line-2)}.act:first-child{border-top:0}
+.act .t1{font-weight:600}.act .t2{font-size:12px;color:var(--ink-3)}.act input,.act select{padding:6px 8px;font-size:13px}
+.overdue{color:var(--bad);font-weight:700}
+@media(max-width:860px){.act{grid-template-columns:1fr 1fr}.act>div:first-child{grid-column:1/-1}}
+@media print{.shell,.demo-bar,.foot,.noprint,.tabs{display:none!important}.card{break-inside:avoid;box-shadow:none}}
