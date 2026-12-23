@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { PageHead, Card, Tabs, Seg, Empty, Modal, useAutosave, SaveState, Chart } from '@pillar/core/ui';
 import { api, toCSV, download, F } from '@pillar/core/fmt';
 import { CATS, CONTROLS, LABEL, score, answered, gaps, band, tone, pct } from '@/lib/controls';
@@ -25,17 +25,20 @@ export default function AssessmentEditor({ initial }) {
   const [confirmDel, setConfirmDel] = useState(false);
   const [err, setErr] = useState('');
 
+  // Answer buttons save straight away; typing (notes, title) waits for a pause. Anything still waiting
+  // is sent when the page is left or closed.
+  const quick = useRef(false);
   const save = useAutosave({ answers, notes, title }, async (body) => {
     const r = await api(`/api/assessments/${initial.id}`, { method: 'PATCH', body });
     setSnaps(r.snapshots);
-  });
+  }, [], { quick });
   const dpa = score(answers, 'dpa'), gd = score(answers, 'gdpr');
   const n = answered(answers);
   const g = useMemo(() => gaps(answers, eu), [answers, eu]);
   const tracked = Object.fromEntries(actions.map((a) => [a.control_id, a]));
   const locked = status === 'complete';
 
-  const setAns = (id, v) => { if (locked) return; setAnswers((a) => ({ ...a, [id]: a[id] === v ? null : v })); };
+  const setAns = (id, v) => { if (locked) return; quick.current = true; setAnswers((a) => ({ ...a, [id]: a[id] === v ? null : v })); };
   async function setStat(s) {
     try { const r = await api(`/api/assessments/${initial.id}`, { method: 'PATCH', body: { status: s } }); setStatus(r.status); setSnaps(r.snapshots); } catch (e) { setErr(e.message); }
   }
@@ -75,7 +78,7 @@ export default function AssessmentEditor({ initial }) {
     </PageHead>
     {err && <div className="err" style={{ marginBottom: 12 }}>{err} <button className="btn sm ghost" onClick={() => setErr('')}>Dismiss</button></div>}
     {locked && <div className="callout" style={{ marginBottom: 12 }}>This assessment is marked complete, so answers are locked. Reopen it to make changes. Remediation items stay editable.</div>}
-    <div className="grid" style={{ gridTemplateColumns: 'minmax(0,1fr) 320px', alignItems: 'start' }}>
+    <div className="grid split">
       <div>
         <Tabs value={tab} onChange={setTab} tabs={[['assess', 'Assessment'], ['results', `Results & gaps (${g.length})`], ['plan', `Remediation (${actions.filter((a) => a.status !== 'done').length})`], ['history', 'Score history'], ['map', 'Statutory map']]} />
         {tab === 'assess' && <Card>
