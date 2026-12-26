@@ -1,5 +1,7 @@
 # Privacy Readiness Audit
 
+![CI](https://github.com/Taje-P-A-Thomas/privacy-readiness-audit/actions/workflows/ci.yml/badge.svg)
+
 Readiness assessments against Jamaica's Data Protection Act 2020 and the EU GDPR, with every gap tracked to an owner and a date.
 
 **Live demo:** https://taje-dpa-audit.vercel.app  
@@ -50,6 +52,12 @@ Built with Next.js 15 (App Router and Server Actions) on Vercel, with Neon Postg
 ## Outcome
 
 Live with a demo account and fictional organisations. It's a readiness tool, not legal advice.
+
+## Checks
+
+`npm run lint`, `npm run format:check` and `npm test` (unit tests of the calculations) run anywhere.
+`npm run build && npm run test:smoke` starts the app against a Postgres `DATABASE_URL` and opens every page.
+GitHub Actions runs all of these on every push.
 
 ## Run it on your own computer
 
