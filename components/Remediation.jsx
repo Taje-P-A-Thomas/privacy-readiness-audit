@@ -5,12 +5,15 @@ import { PageHead, Card, Kpi, Seg, Empty } from '@pillar/core/ui';
 import { api, toCSV, download, F } from '@pillar/core/fmt';
 import { CONTROLS } from '@/lib/controls';
 
+/** @type {[import('@/lib/types').ActionStatus, string][]} */
 const STATUS = [
   ['open', 'Open'],
   ['in_progress', 'In progress'],
   ['done', 'Done'],
 ];
 
+/** @typedef {import('@/lib/types').ActionRow} ActionRow */
+/** @param {{ initial: ActionRow[] }} props */
 export default function Remediation({ initial }) {
   const [items, setItems] = useState(initial);
   const [f, setF] = useState('active');
@@ -18,7 +21,8 @@ export default function Remediation({ initial }) {
   const [err, setErr] = useState('');
   const today = new Date().toISOString().slice(0, 10);
   const orgs = [...new Set(items.map((x) => x.org_name))].sort();
-  const isLate = (x) => x.status !== 'done' && x.due_date && x.due_date < today;
+  const isLate = (/** @type {ActionRow} */ x) =>
+    x.status !== 'done' && x.due_date && x.due_date < today;
   const rows = useMemo(
     () =>
       items.filter(
@@ -33,6 +37,7 @@ export default function Remediation({ initial }) {
       ),
     [items, f, org],
   );
+  /** @param {number} id @param {Partial<ActionRow>} body */
   async function patch(id, body) {
     const before = items;
     setItems((xs) => xs.map((x) => (x.id === id ? { ...x, ...body } : x)));
@@ -40,15 +45,17 @@ export default function Remediation({ initial }) {
       await api(`/api/actions/${id}`, { method: 'PATCH', body });
     } catch (e) {
       setItems(before);
-      setErr(e.message);
+      setErr(/** @type {Error} */ (e).message);
     }
   }
-  const cnt = (p) => items.filter(p).length;
+  const cnt = (/** @type {(x: ActionRow) => unknown} */ p) => items.filter(p).length;
   const csv = () =>
     download(
       'remediation-plan.csv',
       toCSV(
-        [['Organisation', 'Assessment', 'Control', 'Action', 'Owner', 'Due', 'Status']].concat(
+        /** @type {unknown[][]} */ ([
+          ['Organisation', 'Assessment', 'Control', 'Action', 'Owner', 'Due', 'Status'],
+        ]).concat(
           rows.map((x) => [
             x.org_name,
             x.assessment_title,
@@ -56,7 +63,7 @@ export default function Remediation({ initial }) {
             x.note,
             x.owner,
             x.due_date,
-            STATUS.find((s) => s[0] === x.status)[1],
+            /** @type {[string, string]} */ (STATUS.find((s) => s[0] === x.status))[1],
           ]),
         ),
       ),
@@ -131,7 +138,11 @@ export default function Remediation({ initial }) {
               <select
                 aria-label="Status"
                 value={x.status}
-                onChange={(e) => patch(x.id, { status: e.target.value })}
+                onChange={(e) =>
+                  patch(x.id, {
+                    status: /** @type {import('@/lib/types').ActionStatus} */ (e.target.value),
+                  })
+                }
               >
                 {STATUS.map(([v, l]) => (
                   <option key={v} value={v}>

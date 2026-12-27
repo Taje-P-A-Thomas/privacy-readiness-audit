@@ -2,6 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CONTROLS, CATS, score, answered, gaps, band, tone, pct } from '../lib/controls.js';
 
+/** @typedef {import('../lib/types.js').Answers} Answers */
+/** @param {import('../lib/types.js').Answer} v @returns {Answers} */
 const all = (v) => Object.fromEntries(CONTROLS.map((c) => [c.id, v]));
 
 test('the control catalogue is complete and well formed', () => {
@@ -36,10 +38,11 @@ test('score can be limited to one category', () => {
     score(a, 'dpa', (c) => c.cat === 'Data subject rights'),
     0,
   );
-  assert.ok(score(a, 'dpa') > 0.8);
+  assert.ok(Number(score(a, 'dpa')) > 0.8);
 });
 
 test('gaps lists unmet controls, biggest weighted gap first', () => {
+  /** @type {Answers} */
   const a = { 0: 0.5, 2: 0, 4: 0, 9: 1, 12: 'na' };
   const g = gaps(a, false);
   assert.deepEqual(

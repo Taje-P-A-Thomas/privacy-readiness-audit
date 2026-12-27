@@ -3,6 +3,8 @@ import { Card, Empty, Chart } from '@pillar/core/ui';
 import { F } from '@pillar/core/fmt';
 import { CATS, CONTROLS, LABEL, pct } from '@/lib/controls';
 
+/** @typedef {import('@/lib/types').Action} Action */
+/** @type {[import('@/lib/types').ActionStatus, string][]} */
 export const STATUS = [
   ['open', 'Open'],
   ['in_progress', 'In progress'],
@@ -10,6 +12,10 @@ export const STATUS = [
 ];
 
 /** The tracked gaps, open ones first and then by due date, each with owner, due date and status. */
+/**
+ * @param {{ actions: Action[], today: string, onPatch: (id: number, body: Partial<Action>) => void,
+ *   onDelete: (id: number) => void }} props
+ */
 export function RemediationPlan({ actions, today, onPatch, onDelete }) {
   return (
     <Card title="Remediation plan" sub="Changes save as you make them.">
@@ -44,7 +50,11 @@ export function RemediationPlan({ actions, today, onPatch, onDelete }) {
               <select
                 aria-label="Status"
                 value={x.status}
-                onChange={(e) => onPatch(x.id, { status: e.target.value })}
+                onChange={(e) =>
+                  onPatch(x.id, {
+                    status: /** @type {import('@/lib/types').ActionStatus} */ (e.target.value),
+                  })
+                }
               >
                 {STATUS.map(([v, l]) => (
                   <option key={v} value={v}>
@@ -71,6 +81,7 @@ export function RemediationPlan({ actions, today, onPatch, onDelete }) {
 }
 
 /** The score over time as a chart, and the last 12 saved points as a table. */
+/** @param {{ snaps: import('@/lib/types').Snapshot[], eu: boolean }} props */
 export function ScoreHistory({ snaps, eu }) {
   return (
     <Card
@@ -130,6 +141,7 @@ export function ScoreHistory({ snaps, eu }) {
 }
 
 /** How each control lines up with the DPA 2020 and the GDPR, with the current answer. */
+/** @param {{ answers: import('@/lib/types').Answers }} props */
 export function StatutoryMap({ answers }) {
   return (
     <Card
@@ -171,6 +183,7 @@ export function StatutoryMap({ answers }) {
 }
 
 /** A bar per area of the DPA score. `scoreOf(area, 'dpa')` gives the area's score (0 to 1 or null). */
+/** @param {{ scoreOf: (area: string, fw: 'dpa' | 'gdpr') => number | null }} props */
 export function AreaScores({ scoreOf }) {
   return (
     <Card title="By area">

@@ -7,6 +7,10 @@ import { api, F } from '@pillar/core/fmt';
 import { CONTROLS } from '@/lib/controls';
 import { ScoreTag } from './Ring';
 
+/**
+ * @param {{ assessments: import('@/lib/types').AssessmentRow[], orgs: import('@/lib/types').Org[],
+ *   startNew: boolean }} props
+ */
 export default function AssessmentList({ assessments, orgs, startNew }) {
   const router = useRouter();
   const [open, setOpen] = useState(startNew && orgs.length > 0);
@@ -29,6 +33,7 @@ export default function AssessmentList({ assessments, orgs, startNew }) {
     [assessments, filter, q],
   );
   const copyable = assessments.filter((a) => String(a.org_id) === String(form.org_id));
+  /** @param {import('react').FormEvent} e */
   async function create(e) {
     e.preventDefault();
     setBusy(true);
@@ -39,7 +44,7 @@ export default function AssessmentList({ assessments, orgs, startNew }) {
       });
       router.push(`/assessments/${r.id}`);
     } catch (e) {
-      setErr(e.message);
+      setErr(/** @type {Error} */ (e).message);
       setBusy(false);
     }
   }

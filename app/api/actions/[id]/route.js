@@ -1,6 +1,7 @@
 import { handler, int, str, date, fail } from '@pillar/core/route';
 import { db } from '@/lib/db';
 export const dynamic = 'force-dynamic';
+/** @param {number} uid @param {number} id */
 const own = (uid, id) =>
   db.one(
     `SELECT x.* FROM dpa_actions x JOIN dpa_assessments a ON a.id = x.assessment_id WHERE x.id = $1 AND a.user_id = $2`,

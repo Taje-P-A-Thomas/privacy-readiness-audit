@@ -14,19 +14,25 @@ import {
   AreaScores,
 } from './AssessmentPanels';
 
+/** @typedef {import('@/lib/types').Action} Action */
+/** @param {{ initial: import('@/lib/types').Assessment }} props */
 export default function AssessmentEditor({ initial }) {
   const router = useRouter();
   const eu = initial.serves_eu;
   const [tab, setTab] = useState('assess');
-  const [answers, setAnswers] = useState(initial.answers || {});
-  const [notes, setNotes] = useState(initial.notes || {});
+  const [answers, setAnswers] = useState(
+    /** @type {import('@/lib/types').Answers} */ (initial.answers || {}),
+  );
+  const [notes, setNotes] = useState(/** @type {Record<number, string>} */ (initial.notes || {}));
   const [title, setTitle] = useState(initial.title);
   const [status, setStatus] = useState(initial.status);
   const [snaps, setSnaps] = useState(initial.snapshots);
   const [actions, setActions] = useState(initial.actions);
-  const [openNote, setOpenNote] = useState({});
+  const [openNote, setOpenNote] = useState(/** @type {Record<number, boolean>} */ ({}));
   const [view, setView] = useState('all');
-  const [track, setTrack] = useState(null);
+  const [track, setTrack] = useState(
+    /** @type {import('@/lib/types').ActionDraft | null} */ (null),
+  );
   const [confirmDel, setConfirmDel] = useState(false);
   const [err, setErr] = useState('');
 
@@ -49,11 +55,13 @@ export default function AssessmentEditor({ initial }) {
   const tracked = Object.fromEntries(actions.map((a) => [a.control_id, a]));
   const locked = status === 'complete';
 
+  /** @param {number} id @param {import('@/lib/types').Answer} v */
   const setAns = (id, v) => {
     if (locked) return;
     quick.current = true;
     setAnswers((a) => ({ ...a, [id]: a[id] === v ? null : v }));
   };
+  /** @param {'in_progress' | 'complete'} s */
   async function setStat(s) {
     try {
       const r = await api(`/api/assessments/${initial.id}`, {
@@ -63,32 +71,35 @@ export default function AssessmentEditor({ initial }) {
       setStatus(r.status);
       setSnaps(r.snapshots);
     } catch (e) {
-      setErr(e.message);
+      setErr(/** @type {Error} */ (e).message);
     }
   }
+  /** @param {import('@/lib/types').ActionDraft} body */
   async function saveAction(body) {
     try {
       const r = await api(`/api/assessments/${initial.id}/actions`, { body });
       setActions((xs) => [...xs.filter((x) => x.control_id !== r.action.control_id), r.action]);
       setTrack(null);
     } catch (e) {
-      setErr(e.message);
+      setErr(/** @type {Error} */ (e).message);
     }
   }
+  /** @param {number} id @param {Partial<Action>} body */
   async function patchAction(id, body) {
     setActions((xs) => xs.map((x) => (x.id === id ? { ...x, ...body } : x)));
     try {
       await api(`/api/actions/${id}`, { method: 'PATCH', body });
     } catch (e) {
-      setErr(e.message);
+      setErr(/** @type {Error} */ (e).message);
     }
   }
+  /** @param {number} id */
   async function delAction(id) {
     try {
       await api(`/api/actions/${id}`, { method: 'DELETE', body: {} });
       setActions((xs) => xs.filter((x) => x.id !== id));
     } catch (e) {
-      setErr(e.message);
+      setErr(/** @type {Error} */ (e).message);
     }
   }
   async function del() {
@@ -97,11 +108,11 @@ export default function AssessmentEditor({ initial }) {
       router.push('/assessments');
       router.refresh();
     } catch (e) {
-      setErr(e.message);
+      setErr(/** @type {Error} */ (e).message);
     }
   }
   function csv() {
-    const rows = [
+    const rows = /** @type {unknown[][]} */ ([
       ['Organisation', initial.org_name],
       ['Assessment', title],
       ['DPA 2020 score', pct(dpa)],
@@ -121,7 +132,7 @@ export default function AssessmentEditor({ initial }) {
         'Due',
         'Status',
       ],
-    ].concat(
+    ]).concat(
       CONTROLS.map((c) => {
         const t = tracked[c.id];
         return [
@@ -136,7 +147,7 @@ export default function AssessmentEditor({ initial }) {
           c.fix,
           t?.owner || '',
           t?.due_date || '',
-          t ? STATUS.find((s) => s[0] === t.status)[1] : '',
+          t ? /** @type {[string, string]} */ (STATUS.find((s) => s[0] === t.status))[1] : '',
         ];
       }),
     );
@@ -146,6 +157,7 @@ export default function AssessmentEditor({ initial }) {
       'text/csv',
     );
   }
+  /** @param {string} cat @param {'dpa' | 'gdpr'} fw */
   const catScore = (cat, fw) => score(answers, fw, (c) => c.cat === cat);
   const shown = CONTROLS.filter(
     (c) =>
@@ -153,7 +165,7 @@ export default function AssessmentEditor({ initial }) {
       (view === 'open'
         ? answers[c.id] == null
         : view === 'gaps'
-          ? answers[c.id] != null && answers[c.id] !== 'na' && answers[c.id] < 1
+          ? answers[c.id] != null && answers[c.id] !== 'na' && Number(answers[c.id]) < 1
           : true),
   );
   const today = new Date().toISOString().slice(0, 10);

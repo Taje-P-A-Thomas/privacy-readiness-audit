@@ -31,15 +31,16 @@ export default async function Dashboard() {
   // Latest assessment per organisation.
   const latest = Object.values(
     as.reduce(
-      (m, a) =>
+      (/** @type {Record<number, import('@/lib/types').AssessmentRow>} */ m, a) =>
         m[a.org_id] && new Date(m[a.org_id].updated_at) > new Date(a.updated_at)
           ? m
           : { ...m, [a.org_id]: a },
       {},
     ),
   );
+  /** @param {'dpa_score' | 'gdpr_score'} k @returns {number | null} */
   const avg = (k) => {
-    const v = latest.map((a) => a[k]).filter((x) => x != null);
+    const v = /** @type {number[]} */ (latest.map((a) => a[k]).filter((x) => x != null));
     return v.length ? v.reduce((s, x) => s + x, 0) / v.length : null;
   };
   const today = new Date().toISOString().slice(0, 10);
@@ -72,7 +73,13 @@ export default async function Dashboard() {
           label="Average DPA 2020 score"
           value={pct(avg('dpa_score'))}
           note={band(avg('dpa_score'))}
-          tone={avg('dpa_score') >= 0.8 ? 'ok' : avg('dpa_score') >= 0.5 ? 'warn' : 'bad'}
+          tone={
+            Number(avg('dpa_score')) >= 0.8
+              ? 'ok'
+              : Number(avg('dpa_score')) >= 0.5
+                ? 'warn'
+                : 'bad'
+          }
         />
         <Kpi
           label="Average GDPR score"

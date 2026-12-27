@@ -1,4 +1,7 @@
 // Circular score gauge, safe for server and client.
+/**
+ * @param {{ v: number | null | undefined, label: import('react').ReactNode, on?: boolean, size?: number }} props
+ */
 export function Ring({ v, label, on = true, size = 120 }) {
   const r = 46,
     cc = 2 * Math.PI * r,
@@ -45,10 +48,12 @@ export function Ring({ v, label, on = true, size = 120 }) {
     </div>
   );
 }
+/** @param {{ v: number | null | undefined }} props */
 export function ScoreTag({ v }) {
   const t = v == null ? '' : v >= 0.8 ? 'ok' : v >= 0.5 ? 'warn' : 'bad';
   return <span className={'tag ' + t}>{v == null ? '–' : Math.round(v * 100) + '%'}</span>;
 }
+/** An SVG chart drawn on the server by Chart.* from @pillar/core/charts. @param {{ html: string }} props */
 export function SvgChart({ html }) {
   return <div className="chart" dangerouslySetInnerHTML={{ __html: html }} />;
 }
