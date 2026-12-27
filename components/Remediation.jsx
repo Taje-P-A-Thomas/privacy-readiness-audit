@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import { PageHead, Card, Kpi, Seg, Empty } from '@pillar/core/ui';
 import { api, toCSV, download, F } from '@pillar/core/fmt';
 import { CONTROLS } from '@/lib/controls';
+import { useDateFormat } from '@pillar/core/date-format';
 
 /** @type {[import('@/lib/types').ActionStatus, string][]} */
 const STATUS = [
@@ -15,6 +16,7 @@ const STATUS = [
 /** @typedef {import('@/lib/types').ActionRow} ActionRow */
 /** @param {{ initial: ActionRow[] }} props */
 export default function Remediation({ initial }) {
+  const df = useDateFormat();
   const [items, setItems] = useState(initial);
   const [f, setF] = useState('active');
   const [org, setOrg] = useState('');
@@ -151,7 +153,7 @@ export default function Remediation({ initial }) {
                 ))}
               </select>
               <span className={isLate(x) ? 'overdue' : 'note'} style={{ fontSize: 12 }}>
-                {isLate(x) ? 'Overdue' : x.due_date ? F.d(x.due_date) : ''}
+                {isLate(x) ? 'Overdue' : x.due_date ? F.d(x.due_date, df) : ''}
               </span>
             </div>
           ))

@@ -13,10 +13,12 @@ import {
   StatutoryMap,
   AreaScores,
 } from './AssessmentPanels';
+import { useDateFormat } from '@pillar/core/date-format';
 
 /** @typedef {import('@/lib/types').Action} Action */
 /** @param {{ initial: import('@/lib/types').Assessment }} props */
 export default function AssessmentEditor({ initial }) {
+  const df = useDateFormat();
   const router = useRouter();
   const eu = initial.serves_eu;
   const [tab, setTab] = useState('assess');
@@ -347,7 +349,7 @@ export default function AssessmentEditor({ initial }) {
                         {t ? (
                           <span className="tag ok">
                             Tracked · {t.owner || 'no owner'}
-                            {t.due_date ? ' · ' + F.d(t.due_date) : ''}
+                            {t.due_date ? ' · ' + F.d(t.due_date, df) : ''}
                           </span>
                         ) : (
                           <button

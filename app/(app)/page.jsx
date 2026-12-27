@@ -7,6 +7,7 @@ import { db } from '@/lib/db';
 import { listAssessments, listActions } from '@/lib/data';
 import { CONTROLS, band, pct } from '@/lib/controls';
 import { Ring, ScoreTag, SvgChart } from '@/components/Ring';
+import { When } from '@pillar/core/date-format';
 export const dynamic = 'force-dynamic';
 
 export default async function Dashboard() {
@@ -124,7 +125,7 @@ export default async function Dashboard() {
                 </div>
                 <span className="sp" />
                 <span className={x.due_date && x.due_date < today ? 'overdue' : 'note'}>
-                  {x.due_date ? F.d(x.due_date) : 'No date'}
+                  {x.due_date ? <When value={x.due_date} /> : 'No date'}
                 </span>
               </div>
             ))
@@ -174,7 +175,9 @@ export default async function Dashboard() {
                       {a.status === 'complete' ? 'Complete' : 'In progress'}
                     </span>
                   </td>
-                  <td className="note">{F.d(a.updated_at)}</td>
+                  <td className="note">
+                    <When value={a.updated_at} />
+                  </td>
                 </tr>
               ))}
             </tbody>

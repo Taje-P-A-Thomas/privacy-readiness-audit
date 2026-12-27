@@ -6,12 +6,14 @@ import { PageHead, Card, Empty, Modal, Seg } from '@pillar/core/ui';
 import { api, F } from '@pillar/core/fmt';
 import { CONTROLS } from '@/lib/controls';
 import { ScoreTag } from './Ring';
+import { useDateFormat } from '@pillar/core/date-format';
 
 /**
  * @param {{ assessments: import('@/lib/types').AssessmentRow[], orgs: import('@/lib/types').Org[],
  *   startNew: boolean }} props
  */
 export default function AssessmentList({ assessments, orgs, startNew }) {
+  const df = useDateFormat();
   const router = useRouter();
   const [open, setOpen] = useState(startNew && orgs.length > 0);
   const [filter, setFilter] = useState('all');
@@ -129,7 +131,7 @@ export default function AssessmentList({ assessments, orgs, startNew }) {
                         {a.status === 'complete' ? 'Complete' : 'In progress'}
                       </span>
                     </td>
-                    <td className="note">{F.d(a.updated_at)}</td>
+                    <td className="note">{F.d(a.updated_at, df)}</td>
                   </tr>
                 ))}
               </tbody>

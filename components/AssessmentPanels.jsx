@@ -2,6 +2,7 @@
 import { Card, Empty, Chart } from '@pillar/core/ui';
 import { F } from '@pillar/core/fmt';
 import { CATS, CONTROLS, LABEL, pct } from '@/lib/controls';
+import { useDateFormat } from '@pillar/core/date-format';
 
 /** @typedef {import('@/lib/types').Action} Action */
 /** @type {[import('@/lib/types').ActionStatus, string][]} */
@@ -83,6 +84,7 @@ export function RemediationPlan({ actions, today, onPatch, onDelete }) {
 /** The score over time as a chart, and the last 12 saved points as a table. */
 /** @param {{ snaps: import('@/lib/types').Snapshot[], eu: boolean }} props */
 export function ScoreHistory({ snaps, eu }) {
+  const df = useDateFormat();
   return (
     <Card
       title="Score history"
@@ -91,7 +93,7 @@ export function ScoreHistory({ snaps, eu }) {
       {snaps.filter((s) => s.dpa != null).length >= 2 ? (
         <Chart
           kind="line"
-          labels={snaps.map((s) => F.d(s.taken_at))}
+          labels={snaps.map((s) => F.d(s.taken_at, df))}
           yMin={0}
           yMax={1}
           yFmt={(v) => Math.round(v * 100) + '%'}
@@ -127,7 +129,7 @@ export function ScoreHistory({ snaps, eu }) {
               .slice(0, 12)
               .map((s, i) => (
                 <tr key={i}>
-                  <td>{F.dt(s.taken_at)}</td>
+                  <td>{F.dt(s.taken_at, df)}</td>
                   <td>{pct(s.dpa)}</td>
                   <td>{eu ? pct(s.gdpr) : 'n/a'}</td>
                   <td>{s.answered}</td>
