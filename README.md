@@ -8,7 +8,16 @@ Readiness assessments against Jamaica's Data Protection Act 2020 and the EU GDPR
 **Portfolio pillar:** Data & Governance  
 **More of my work:** [all projects](https://github.com/Taje-P-A-Thomas?tab=repositories)
 
-![Screenshot](docs/screenshot.jpg)
+## Screenshots
+
+![Dashboard: readiness scores by organisation and the next remediation actions due](docs/screenshots/dashboard.jpg)
+_Dashboard: readiness scores by organisation and the next remediation actions due._
+
+![An assessment: 23 controls scored live against the DPA 2020 and GDPR, with gaps by area](docs/screenshots/assessment.jpg)
+_An assessment: 23 controls scored live against the DPA 2020 and GDPR, with gaps by area._
+
+![Owner view (read-only in the demo): accounts, data health and recent activity](docs/screenshots/owner-view.jpg)
+_Owner view (read-only in the demo): accounts, data health and recent activity._
 
 ## The problem
 
