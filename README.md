@@ -4,6 +4,8 @@
 
 Readiness assessments against Jamaica's Data Protection Act 2020 and the EU GDPR, with every gap tracked to an owner and a date.
 
+Designed and Developed by Tajé Pierre André Thomas.
+
 **Live demo:** https://taje-dpa-audit.vercel.app  
 **Portfolio pillar:** Data & Governance  
 **More of my work:** [all projects](https://github.com/Taje-P-A-Thomas?tab=repositories)
